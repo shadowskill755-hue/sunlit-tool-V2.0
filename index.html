@@ -5239,6 +5239,12 @@
   </div>
 
   <script>
+    /* ===== BOT SERVER ADDRESS =====
+       Put your bot host's public HTTPS address here (no trailing slash), e.g. "https://mybot.example.com".
+       Leave "" only if the bot runs on the same address as this site. */
+    var BOT_API_BASE = "";
+  </script>
+  <script>
     const EXTENSIONS = [
       "env", "env.local", "env.production", "js", "jsx", "ts", "tsx", "json", "html", "css", "scss",
       "py", "java", "kt", "swift", "dart", "go", "rs", "c", "cpp", "h", "cs", "php", "rb", "lua",
@@ -8042,7 +8048,7 @@
       }
 
       if (activeBotSessionId) {
-        fetch("/api/session/" + encodeURIComponent(activeBotSessionId) + "/config", {
+        fetch(BOT_API_BASE + "/api/session/" + encodeURIComponent(activeBotSessionId) + "/config", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -8128,7 +8134,7 @@
 
     async function refreshServerBotStats() {
       try {
-        const res = await fetch("/api/bot/stats");
+        const res = await fetch(BOT_API_BASE + "/api/bot/stats");
         if (res.ok) {
           const data = await res.json();
           serverLiveStats = {
@@ -8361,7 +8367,7 @@
     async function pollLiveSessionStatus() {
       if (!activeBotSessionId) return;
       try {
-        const res = await fetch("/api/session/" + encodeURIComponent(activeBotSessionId));
+        const res = await fetch(BOT_API_BASE + "/api/session/" + encodeURIComponent(activeBotSessionId));
         if (!res.ok) {
           if (res.status === 404) {
             activeBotSessionId = "";
@@ -8410,7 +8416,7 @@
       if (instr) instr.textContent = "Connecting to WhatsApp servers for an authentic session...";
 
       try {
-        const endpoint = mode === "qr" ? "/api/qr" : "/api/pair";
+        const endpoint = BOT_API_BASE + (mode === "qr" ? "/api/qr" : "/api/pair");
         const res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -8465,7 +8471,7 @@
     window.disconnectLiveSession = async function() {
       if (!activeBotSessionId) return;
       try {
-        await fetch("/api/session/" + encodeURIComponent(activeBotSessionId) + "/disconnect", { method: "POST" });
+        await fetch(BOT_API_BASE + "/api/session/" + encodeURIComponent(activeBotSessionId) + "/disconnect", { method: "POST" });
       } catch {}
       activeBotSessionId = "";
       localStorage.removeItem("sunlitBotSessionId");
@@ -8486,7 +8492,7 @@
       }
       if (activeBotSessionId) {
         try {
-          await fetch("/api/session/" + encodeURIComponent(activeBotSessionId) + "/config", {
+          await fetch(BOT_API_BASE + "/api/session/" + encodeURIComponent(activeBotSessionId) + "/config", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ anti: { [shield]: on } })
@@ -8512,7 +8518,7 @@
       try {
         const senderName = (typeof userProfile !== "undefined" && userProfile.username) || "ShadowSkill";
         const tierId = getActiveUserTierId();
-        const res = await fetch("/api/bot/ai", {
+        const res = await fetch(BOT_API_BASE + "/api/bot/ai", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
