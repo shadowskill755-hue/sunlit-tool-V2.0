@@ -1,0 +1,10 @@
+{
+  "name": "Sunlit Tool — File & ZIP Studio",
+  "short_name": "Sunlit Tool",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F5F7",
+  "theme_color": "#2563EB",
+  "icons": []
+}

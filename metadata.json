@@ -1,0 +1,6 @@
+{
+  "name": "FileForge",
+  "description": "Mobile File & ZIP Studio with Pro tiers and currency selector.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

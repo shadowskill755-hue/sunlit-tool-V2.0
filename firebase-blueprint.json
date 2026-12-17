@@ -1,0 +1,209 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user's profile and active Pro tier entitlement.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authMethod": {
+          "type": "string",
+          "enum": ["google", "account", "guest"]
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "tierId": {
+          "type": "string",
+          "enum": ["free", "pro", "pro-plus", "pro-max"]
+        },
+        "tierLabel": {
+          "type": "string",
+          "enum": ["Free User", "Pro", "Pro Plus", "Pro Max"]
+        },
+        "tierDuration": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "tierActivatedAt": {
+          "type": "number"
+        },
+        "tierExpiresAt": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "authMethod", "username", "tierId", "tierLabel", "updatedAt"]
+    },
+    "RedeemedKey": {
+      "title": "RedeemedKey",
+      "description": "Immutable record of a one-time encrypted activation key hash consumed for life.",
+      "type": "object",
+      "properties": {
+        "keyHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "redeemedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tierId": {
+          "type": "string",
+          "enum": ["pro", "pro-plus", "pro-max"]
+        },
+        "redeemedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["keyHash", "redeemedByUid", "tierId", "redeemedAt"]
+    },
+    "PushToken": {
+      "title": "PushToken",
+      "description": "Device FCM web push registration token keyed by SHA-256 digest of the token.",
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 21,
+          "maxLength": 399
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["web"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["token", "platform", "updatedAt"]
+    },
+    "BotStats": {
+      "title": "BotStats",
+      "description": "Public aggregate counters for Sunlit-Bot pairings, active users, commands run, and community rating totals.",
+      "type": "object",
+      "properties": {
+        "pairedCount": { "type": "integer" },
+        "activeUsers": { "type": "integer" },
+        "commandsRun": { "type": "integer" },
+        "ratingSum": { "type": "integer" },
+        "ratingCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pairedCount", "activeUsers", "commandsRun", "ratingSum", "ratingCount", "updatedAt"]
+    },
+    "BotReview": {
+      "title": "BotReview",
+      "description": "Community rating and testimonial submitted on the Pair Bot view.",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "tierLabel": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string", "minLength": 2, "maxLength": 280 },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorName", "tierLabel", "rating", "comment", "visibility", "createdAt"]
+    },
+    "BotPairing": {
+      "title": "BotPairing",
+      "description": "Write-only pairing audit log keyed by SHA-256 digest of phone and pair code (no raw phone PII stored).",
+      "type": "object",
+      "properties": {
+        "pairHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "maskedPhone": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "pairCode": { "type": "string", "minLength": 9, "maxLength": 9, "pattern": "^[2-9A-Z]{4}-[2-9A-Z]{4}$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pairHash", "maskedPhone", "pairCode", "createdAt"]
+    },
+    "BotFeedback": {
+      "title": "BotFeedback",
+      "description": "User feedback or bug report submitted via the Sunlit Bot Pizza Menu.",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": ["feedback", "bug"] },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "message": { "type": "string", "minLength": 4, "maxLength": 500 },
+        "contactEmail": { "type": "string", "maxLength": 120 },
+        "visibility": { "type": "string", "enum": ["private"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kind", "authorName", "subject", "message", "contactEmail", "visibility", "createdAt"]
+    },
+    "BotAnnouncement": {
+      "title": "BotAnnouncement",
+      "description": "Public Sunlit Bot announcements readable in the Pizza Menu.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 90 },
+        "tag": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "body": { "type": "string", "minLength": 4, "maxLength": 500 },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "tag", "body", "visibility", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile and active Pro subscription state."
+    },
+    "/redeemedKeys/{keyHash}": {
+      "schema": { "$ref": "#/entities/RedeemedKey" },
+      "description": "Permanent single-use ledger keyed by the SHA-256 activation key digest."
+    },
+    "/pushTokens/{tokenHash}": {
+      "schema": { "$ref": "#/entities/PushToken" },
+      "description": "Write-only device FCM registration tokens for release notifications."
+    },
+    "/botStats/{docId}": {
+      "schema": { "$ref": "#/entities/BotStats" },
+      "description": "Global Sunlit-Bot usage counters (document ID: global)."
+    },
+    "/botReviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/BotReview" },
+      "description": "Publicly visible community ratings and reviews for Sunlit-Bot."
+    },
+    "/botPairings/{pairHash}": {
+      "schema": { "$ref": "#/entities/BotPairing" },
+      "description": "Write-only pairing event records keyed by SHA-256 digest."
+    },
+    "/botFeedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/BotFeedback" },
+      "description": "Write-only user feedback and bug reports submitted from the Pizza Menu."
+    },
+    "/botAnnouncements/{announcementId}": {
+      "schema": { "$ref": "#/entities/BotAnnouncement" },
+      "description": "Public product and Sunlit-Bot announcements."
+    }
+  }
+}

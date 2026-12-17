@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FileForge — Mobile File & ZIP Studio</title>
+  <style>
+    :root {
+      --bg: #F4F5F7;
+      --surface: #FFFFFF;
+      --surface-alt: #F8FAFC;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --accent: #2563EB;
+      --accent-soft: #EFF6FF;
+      --success: #059669;
+      --success-soft: #ECFDF5;
+      --warn: #D97706;
+      --warn-soft: #FFFBEB;
+      --danger: #DC2626;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .ico {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    /* Top App Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      padding: 0 16px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .page-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .icon-btn:active { background: var(--bg); }
+
+    /* Main Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 16px 88px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 4px 0 4px;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+
+    /* Clean Flat Blocks */
+    .block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 14px;
+      padding: 11px 12px;
+      outline: none;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    textarea {
+      min-height: 210px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    /* Chips & Mini Buttons */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .chip:active { background: var(--accent-soft); border-color: var(--accent); }
+
+    /* Extension Suggestion Drawer */
+    .ext-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--warn-soft);
+      border: 1px solid #FDE68A;
+    }
+
+    .ext-box.show { display: block; }
+
+    .ext-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+
+    /* Primary & Action Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      touch-action: manipulation;
+    }
+
+    .btn-primary { background: var(--accent); color: #FFFFFF; }
+    .btn-primary:active { opacity: 0.9; }
+    .btn-success { background: var(--success); color: #FFFFFF; }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-danger-outline {
+      background: var(--surface);
+      color: var(--danger);
+      border: 1px solid #FECACA;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Processing Spinner */
+    .loader-bar {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .loader-bar.show { display: flex; }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(37, 99, 235, 0.25);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Ready Result Card */
+    .result-box {
+      display: none;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--success-soft);
+      border: 1px solid #A7F3D0;
+      margin-top: 12px;
+    }
+
+    .result-box.show { display: block; }
+
+    /* Hamburger Slide-Over Drawer */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .drawer-backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      width: 300px;
+      max-width: 86vw;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 18px 16px;
+      transform: translateX(100%);
+      transition: transform 0.2s ease;
+      overflow-y: auto;
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 11px 12px;
+      margin-bottom: 6px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .nav-item-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #BFDBFE;
+    }
+
+    .drawer-upgrade-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid #BFDBFE;
+    }
+
+    /* ZIP Action Tiles */
+    .tile-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 13px 14px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-alt);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .tile-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tile-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .tile-btn strong { display: block; font-size: 14px; }
+    .tile-btn span { font-size: 12px; color: var(--muted); }
+
+    .tree-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .tree-item-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Pro View: Blue Crown Top + Looping Type/Delete Below + 3 Tier Boxes */
+    .pro-header-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .crown-top {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #BFDBFE;
+      margin-bottom: 10px;
+    }
+
+    .type-loop-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+      min-height: 28px;
+    }
+
+    .type-cursor {
+      display: inline-block;
+      width: 2.5px;
+      height: 21px;
+      background: var(--accent);
+      margin-left: 3px;
+      animation: blinkCursor 0.75s step-end infinite;
+    }
+
+    @keyframes blinkCursor {
+      50% { opacity: 0; }
+    }
+
+    .tier-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .tier-box.featured {
+      border-color: #93C5FD;
+      box-shadow: 0 1px 2px rgba(37, 99, 235, 0.06);
+    }
+
+    .tier-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .feature-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .check-ico {
+      width: 17px;
+      height: 17px;
+      color: var(--success);
+      flex-shrink: 0;
+    }
+
+    /* Settings Toggle Rows */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .setting-row:first-child { padding-top: 0; }
+
+    .setting-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .setting-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #CBD5E1;
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #FFFFFF;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider { background-color: var(--accent); }
+    input:checked + .slider:before { transform: translateX(20px); }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>FileForge</span>
+      <span class="page-badge" id="currentViewLabel">File Maker</span>
+    </div>
+    <button class="icon-btn" onclick="toggleDrawer(true)" aria-label="Open menu">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Hamburger Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="drawer" id="drawer">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <strong style="font-size:16px;">Tools</strong>
+      <button class="icon-btn" onclick="toggleDrawer(false)" aria-label="Close menu">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <button class="nav-item active" id="nav-maker" onclick="switchView('maker', 'File Maker')">
+      <span class="nav-item-left">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+        </svg>
+        <span>File Maker</span>
+      </span>
+      <span style="font-size:12px;color:var(--muted);">Create</span>
+    </button>
+
+    <button class="nav-item" id="nav-zip" onclick="switchView('zip', 'ZIP Studio')">
+      <span class="nav-item-left">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+        <span>ZIP Studio</span>
+      </span>
+      <span style="font-size:12px;color:var(--muted);">Folders</span>
+    </button>
+
+    <button class="nav-item" id="nav-history" onclick="switchView('history', 'History')">
+      <span class="nav-item-left">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>History</span>
+      </span>
+      <span class="page-badge" id="drawerHistoryCount">0</span>
+    </button>
+
+    <button class="nav-item" id="nav-settings" onclick="switchView('settings', 'Settings')">
+      <span class="nav-item-left">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>Settings</span>
+      </span>
+      <span style="font-size:12px;color:var(--muted);">Prefs</span>
+    </button>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+
+    <!-- Upgrade Trigger in Hamburger Menu -->
+    <div class="drawer-upgrade-box">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg class="ico" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path>
+        </svg>
+        <strong style="font-size:14px;color:var(--ink);">Pro Tiers</strong>
+      </div>
+      <button class="chip" style="background:var(--accent);color:#FFFFFF;border-color:var(--accent);font-family:var(--sans);font-weight:700;" onclick="switchView('pro', 'Upgrade')">
+        Upgrade
+      </button>
+    </div>
+  </aside>
+
+  <main class="container">
+
+    <!-- VIEW 1: FILE MAKER -->
+    <section class="view active" id="view-maker">
+      <h1 class="section-title">Create File</h1>
+      <p class="section-sub">Preserves exact dotfiles like <code>.env</code> without adding underscores.</p>
+
+      <div class="block">
+        <div class="label-row">
+          <span>Filename or Path</span>
+          <span id="extStatus" style="color:var(--accent);">Ready</span>
+        </div>
+        <input type="text" id="fileNameInput" placeholder="e.g. .env or src/store/index.ts" oninput="checkExtensionLive()" />
+        <div class="chip-row">
+          <button class="chip" onclick="setQuickName('.env')">.env</button>
+          <button class="chip" onclick="setQuickName('src/store/index.ts')">src/store/index.ts</button>
+          <button class="chip" onclick="setQuickName('package.json')">package.json</button>
+          <button class="chip" onclick="setQuickName('.gitignore')">.gitignore</button>
+        </div>
+
+        <!-- Missing Extension Suggestions -->
+        <div class="ext-box" id="extBox">
+          <div style="font-size:13px;font-weight:600;color:#92400E;margin-bottom:6px;">
+            Missing file extension — pick one to append:
+          </div>
+          <input type="text" id="extSearch" placeholder="Search extension (js, py, env, json, sql...)" oninput="renderExtensions()" style="background:#FFF;" />
+          <div class="ext-grid" id="extGrid"></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="label-row">
+          <span>File Content</span>
+          <div>
+            <button class="chip" onclick="pasteClipboard()">Paste</button>
+            <button class="chip" onclick="document.getElementById('fileContent').value=''">Clear</button>
+          </div>
+        </div>
+        <textarea id="fileContent" placeholder="Paste your code, API keys, JSON, or text here..."></textarea>
+      </div>
+
+      <div class="loader-bar" id="fileLoader">
+        <div class="spinner"></div>
+        <span id="fileLoaderText">Creating file...</span>
+      </div>
+
+      <button class="btn btn-primary" onclick="processFile()">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="12" y1="18" x2="12" y2="12"></line>
+          <line x1="9" y1="15" x2="15" y2="15"></line>
+        </svg>
+        <span>Process & Create File</span>
+      </button>
+
+      <div class="result-box" id="fileResult">
+        <div style="font-weight:700;color:#065F46;margin-bottom:4px;" id="readyFileTitle">File Ready</div>
+        <div style="font-size:12px;color:#047857;margin-bottom:10px;">
+          Note: Android Chrome sometimes hides leading dots on standalone downloads. Use <strong>Share / Save</strong> or bundle in <strong>ZIP Studio</strong> to keep <code>.env</code> 100% exact.
+        </div>
+        <button class="btn btn-success" onclick="triggerFileDownload()">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Download File</span>
+        </button>
+        <div class="btn-grid">
+          <button class="btn btn-outline" onclick="shareGeneratedFile()">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            <span>Share (.env)</span>
+          </button>
+          <a class="btn btn-outline" id="directSaveLink" href="#" download="file.txt">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <span>Direct Link</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ZIP STUDIO -->
+    <section class="view" id="view-zip">
+      <h1 class="section-title">ZIP Studio</h1>
+      <p class="section-sub">Bundle folders, subfolders, files, and history items into one ZIP.</p>
+
+      <div class="block">
+        <div class="label-row"><span>1. Add Folders & Files</span></div>
+        <input type="text" id="zipPrefix" placeholder="Optional target folder (e.g. src/utils/)" style="margin-bottom:10px;" />
+
+        <input type="file" id="folderPicker" webkitdirectory directory multiple hidden onchange="handleFolderUpload(event)" />
+        <input type="file" id="filesPicker" multiple hidden onchange="handleFilesUpload(event)" />
+
+        <button class="tile-btn" onclick="document.getElementById('folderPicker').click()">
+          <span class="tile-left">
+            <span class="tile-icon">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </span>
+            <span>
+              <strong>Add Folder</strong>
+              <span>Import entire folder & nested subfolders</span>
+            </span>
+          </span>
+          <svg class="ico" style="color:var(--muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+
+        <button class="tile-btn" onclick="document.getElementById('filesPicker').click()">
+          <span class="tile-left">
+            <span class="tile-icon">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="18" x2="12" y2="12"></line>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+              </svg>
+            </span>
+            <span>
+              <strong>Add Files</strong>
+              <span>Pick one or multiple files</span>
+            </span>
+          </span>
+          <svg class="ico" style="color:var(--muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+
+        <button class="tile-btn" onclick="addCustomEntry()">
+          <span class="tile-left">
+            <span class="tile-icon">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="12" y1="8" x2="12" y2="16"></line>
+                <line x1="8" y1="12" x2="16" y2="12"></line>
+              </svg>
+            </span>
+            <span>
+              <strong>New Folder / File</strong>
+              <span>Create empty folder (ends with /) or custom path</span>
+            </span>
+          </span>
+          <svg class="ico" style="color:var(--muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="block">
+        <div class="label-row">
+          <span>2. From Session History (<span id="zipHistCount">0</span>)</span>
+          <div>
+            <button class="chip" onclick="importAllHistoryToZip()">Add All</button>
+          </div>
+        </div>
+        <div id="zipHistoryList" style="font-size:13px;color:var(--muted);">No files created yet.</div>
+      </div>
+
+      <div class="block">
+        <div class="label-row">
+          <span>3. Archive Contents (<span id="zipEntryCount">0</span>)</span>
+          <button class="chip" onclick="clearZipEntries()">Clear</button>
+        </div>
+        <input type="text" id="zipArchiveName" value="project-bundle.zip" style="margin-bottom:8px;" />
+        <div id="zipTreeList" style="font-size:13px;color:var(--muted);">Archive is empty.</div>
+      </div>
+
+      <div class="loader-bar" id="zipLoader">
+        <div class="spinner"></div>
+        <span id="zipLoaderText">Packing ZIP archive...</span>
+      </div>
+
+      <button class="btn btn-primary" onclick="buildAndDownloadZip()">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="7.5 4.21 12 6.81 16.5 4.21"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+        <span>Process & Download ZIP</span>
+      </button>
+
+      <div class="result-box" id="zipResult">
+        <div style="font-weight:700;color:#065F46;margin-bottom:8px;" id="readyZipTitle">ZIP Ready</div>
+        <div class="btn-grid">
+          <button class="btn btn-success" onclick="downloadZipAgain()">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Download ZIP</span>
+          </button>
+          <a class="btn btn-outline" id="directZipLink" href="#" download="project-bundle.zip">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <span>Direct ZIP Link</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: HISTORY -->
+    <section class="view" id="view-history">
+      <h1 class="section-title">Session History</h1>
+      <p class="section-sub">Files created during this session.</p>
+      <div id="historyFullList"></div>
+    </section>
+
+    <!-- VIEW 4: UPGRADE (BLUE CROWN + LOOPING TYPE/DELETE + 3 TIER BOXES) -->
+    <section class="view" id="view-pro">
+      <div class="pro-header-center">
+        <span class="crown-top" aria-hidden="true">
+          <svg class="ico" style="width:24px;height:24px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path>
+          </svg>
+        </span>
+        <div class="type-loop-wrap">
+          <span id="goProTypedText"></span><span class="type-cursor"></span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+          Tier lineup ready for upcoming tool expansions
+        </div>
+      </div>
+
+      <div id="proTierBoxes"></div>
+    </section>
+
+    <!-- VIEW 5: SETTINGS -->
+    <section class="view" id="view-settings">
+      <h1 class="section-title">Settings</h1>
+      <p class="section-sub">Configure file naming, Android download behavior, and ZIP workflow.</p>
+
+      <div class="block">
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Strict Dotfile Protection</div>
+            <div class="setting-desc">Keep exact names like <code>.env</code> and <code>.gitignore</code> without underscores.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="optDotfileGuard" checked onchange="saveSettings()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Android Data-URI Download Mode</div>
+            <div class="setting-desc">Route small files on Android via Base64 data URIs for better reliability.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="optAndroidDataUri" checked onchange="saveSettings()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Open ZIP Studio After + ZIP</div>
+            <div class="setting-desc">Jump straight to ZIP Studio when sending a file from History.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="optAutoJumpZip" checked onchange="saveSettings()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="label-row"><span>Session Data</span></div>
+        <button class="btn btn-danger-outline" onclick="clearSessionData()">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          <span>Clear Session History & ZIP Queue</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const EXTENSIONS = [
+      "env", "env.local", "env.production", "js", "jsx", "ts", "tsx", "json", "html", "css", "scss",
+      "py", "java", "kt", "swift", "dart", "go", "rs", "c", "cpp", "h", "cs", "php", "rb", "lua",
+      "sh", "bash", "zsh", "ps1", "bat", "sql", "sqlite", "db", "graphql", "prisma",
+      "yml", "yaml", "toml", "ini", "cfg", "conf", "xml", "svg", "md", "mdx", "txt", "csv", "log",
+      "gitignore", "dockerignore", "dockerfile", "lock", "gradle", "properties", "pem", "crt", "key"
+    ];
+
+    /* Easy-to-extend Pro Tier structure: add items here as new tools are built */
+    const PRO_TIERS = [
+      {
+        id: "pro",
+        label: "Pro",
+        featured: false,
+        features: [
+          "get up to 20 times creation of files.",
+          "Get up to 10 time zip creation."
+        ]
+      },
+      {
+        id: "pro-plus",
+        label: "Pro Plus",
+        featured: false,
+        features: [
+          "Get everything in Pro",
+          "Get up to 33 times creation of files",
+          "Get up to 25 times zip creation"
+        ]
+      },
+      {
+        id: "pro-max",
+        label: "Pro Max",
+        featured: true,
+        features: [
+          "Get everything in Pro Plus",
+          "Unlimited file & nested folder ZIP creation",
+          "Search web",
+          "Read docs"
+        ]
+      }
+    ];
+
+    const SVG_FILE = `<svg class="ico" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>`;
+    const SVG_FOLDER = `<svg class="ico" style="color:var(--warn);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>`;
+    const SVG_CHECK = `<svg class="check-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+    let settings = {
+      dotfileGuard: true,
+      androidDataUri: true,
+      autoJumpZip: true
+    };
+
+    let sessionFiles = [];
+    let zipEntries = [];
+    let lastGeneratedFile = null;
+    let lastGeneratedZip = null;
+
+    function renderProTierBoxes() {
+      const container = document.getElementById("proTierBoxes");
+      if (!container) return;
+      container.innerHTML = PRO_TIERS.map(tier => `
+        <div class="tier-box ${tier.featured ? "featured" : ""}">
+          <div class="tier-label">${tier.label}</div>
+          ${tier.features.map(text => `
+            <div class="feature-line">
+              ${SVG_CHECK}
+              <span>${text}</span>
+            </div>
+          `).join("")}
+        </div>
+      `).join("");
+    }
+
+    /* Looping Type & Delete Animation: Go Pro -> Go Pro Plus -> Go Pro Max */
+    (function startGoProTypeLoop() {
+      const target = document.getElementById("goProTypedText");
+      if (!target) return;
+      const phrases = ["Go Pro", "Go Pro Plus", "Go Pro Max"];
+      let phraseIdx = 0;
+      let charIdx = 0;
+      let deleting = false;
+
+      function tick() {
+        const current = phrases[phraseIdx];
+        if (!deleting) {
+          charIdx++;
+          target.textContent = current.slice(0, charIdx);
+          if (charIdx === current.length) {
+            deleting = true;
+            setTimeout(tick, 1250);
+            return;
+          }
+          setTimeout(tick, 105);
+        } else {
+          charIdx--;
+          target.textContent = current.slice(0, charIdx);
+          if (charIdx === 0) {
+            deleting = false;
+            phraseIdx = (phraseIdx + 1) % phrases.length;
+            setTimeout(tick, 320);
+            return;
+          }
+          setTimeout(tick, 65);
+        }
+      }
+      tick();
+    })();
+
+    renderProTierBoxes();
+
+    function saveSettings() {
+      settings.dotfileGuard = document.getElementById("optDotfileGuard").checked;
+      settings.androidDataUri = document.getElementById("optAndroidDataUri").checked;
+      settings.autoJumpZip = document.getElementById("optAutoJumpZip").checked;
+      checkExtensionLive();
+    }
+
+    function clearSessionData() {
+      sessionFiles = [];
+      zipEntries = [];
+      lastGeneratedFile = null;
+      lastGeneratedZip = null;
+      document.getElementById("drawerHistoryCount").textContent = "0";
+      document.getElementById("fileResult").classList.remove("show");
+      document.getElementById("zipResult").classList.remove("show");
+      renderZipViews();
+      renderFullHistory();
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById("drawer").classList.toggle("open", open);
+      document.getElementById("drawerBackdrop").classList.toggle("open", open);
+    }
+
+    function switchView(viewId, label) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + viewId).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      const navEl = document.getElementById("nav-" + viewId);
+      if (navEl) navEl.classList.add("active");
+      document.getElementById("currentViewLabel").textContent = label;
+      toggleDrawer(false);
+      if (viewId === "zip") renderZipViews();
+      if (viewId === "history") renderFullHistory();
+      if (viewId === "pro") renderProTierBoxes();
+    }
+
+    function sanitizeExactPath(raw) {
+      let cleaned = (raw || "").trim().replace(/\\/g, "/").replace(/^\/+/, "");
+      if (settings.dotfileGuard) {
+        cleaned = cleaned.split("/").map(seg => seg.replace(/^_+(\.[a-zA-Z0-9_-]+)$/, "$1")).join("/");
+      }
+      return cleaned;
+    }
+
+    function hasValidExtension(path) {
+      if (!path) return false;
+      const base = path.split("/").pop();
+      if (!base) return false;
+      if (settings.dotfileGuard && base.startsWith(".") && base.length > 1) return true;
+      const dotIdx = base.lastIndexOf(".");
+      return dotIdx > 0 && dotIdx < base.length - 1;
+    }
+
+    function setQuickName(name) {
+      document.getElementById("fileNameInput").value = name;
+      checkExtensionLive();
+    }
+
+    function checkExtensionLive() {
+      const val = sanitizeExactPath(document.getElementById("fileNameInput").value);
+      const status = document.getElementById("extStatus");
+      const extBox = document.getElementById("extBox");
+      if (!val) {
+        status.textContent = "Ready";
+        status.style.color = "var(--accent)";
+        extBox.classList.remove("show");
+        return;
+      }
+      if (hasValidExtension(val)) {
+        status.textContent = "Valid · " + val.split("/").pop();
+        status.style.color = "var(--success)";
+        extBox.classList.remove("show");
+      } else {
+        status.textContent = "Needs .extension";
+        status.style.color = "var(--warn)";
+        extBox.classList.add("show");
+        renderExtensions();
+      }
+    }
+
+    function renderExtensions() {
+      const q = (document.getElementById("extSearch").value || "").toLowerCase().replace(/^\./, "");
+      const grid = document.getElementById("extGrid");
+      const matches = EXTENSIONS.filter(ext => ext.includes(q));
+      grid.innerHTML = matches.map(ext =>
+        `<button class="chip" onclick="applyExtension('${ext}')">.${ext}</button>`
+      ).join("");
+    }
+
+    function applyExtension(ext) {
+      const input = document.getElementById("fileNameInput");
+      let val = sanitizeExactPath(input.value).replace(/\.+$/, "");
+      if (!val) val = "file";
+      input.value = val + "." + ext;
+      checkExtensionLive();
+    }
+
+    async function pasteClipboard() {
+      try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById("fileContent").value = text;
+      } catch (e) {
+        alert("Tap inside the text box and press Paste.");
+      }
+    }
+
+    function getDownloadHref(dataUri, blobUrl, byteLength) {
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      if (settings.androidDataUri && isAndroid && byteLength < 1800000) {
+        return dataUri;
+      }
+      return blobUrl;
+    }
+
+    function processFile() {
+      const rawName = document.getElementById("fileNameInput").value;
+      const cleanPath = sanitizeExactPath(rawName);
+      if (!cleanPath) {
+        alert("Please enter a filename first (e.g. .env or index.js).");
+        return;
+      }
+      if (!hasValidExtension(cleanPath)) {
+        checkExtensionLive();
+        return;
+      }
+
+      const content = document.getElementById("fileContent").value;
+      const fileName = cleanPath.split("/").pop();
+      const loader = document.getElementById("fileLoader");
+      const loaderText = document.getElementById("fileLoaderText");
+      const resultBox = document.getElementById("fileResult");
+
+      resultBox.classList.remove("show");
+      loader.classList.add("show");
+      loaderText.textContent = "Validating " + fileName + "...";
+
+      setTimeout(() => {
+        loaderText.textContent = "Creating " + cleanPath + "...";
+      }, 350);
+
+      setTimeout(() => {
+        loader.classList.remove("show");
+        const bytes = new TextEncoder().encode(content);
+        const dataUri = "data:application/octet-stream;base64," + uint8ToBase64(bytes);
+        const blob = new Blob([bytes], { type: "application/octet-stream" });
+        const blobUrl = URL.createObjectURL(blob);
+
+        lastGeneratedFile = { path: cleanPath, name: fileName, bytes, dataUri, blobUrl };
+
+        const existingIdx = sessionFiles.findIndex(f => f.path === cleanPath);
+        if (existingIdx >= 0) sessionFiles[existingIdx] = lastGeneratedFile;
+        else sessionFiles.unshift(lastGeneratedFile);
+
+        document.getElementById("drawerHistoryCount").textContent = sessionFiles.length;
+        document.getElementById("readyFileTitle").textContent = "Created: " + cleanPath + " (" + bytes.length + " B)";
+
+        const directLink = document.getElementById("directSaveLink");
+        directLink.href = getDownloadHref(dataUri, blobUrl, bytes.length);
+        directLink.setAttribute("download", fileName);
+
+        resultBox.classList.add("show");
+      }, 800);
+    }
+
+    function triggerFileDownload() {
+      if (!lastGeneratedFile) return;
+      const href = getDownloadHref(lastGeneratedFile.dataUri, lastGeneratedFile.blobUrl, lastGeneratedFile.bytes.length);
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = lastGeneratedFile.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    async function shareGeneratedFile() {
+      if (!lastGeneratedFile) return;
+      try {
+        const fileObj = new File([lastGeneratedFile.bytes], lastGeneratedFile.name, { type: "text/plain" });
+        if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+          await navigator.share({ files: [fileObj], title: lastGeneratedFile.name });
+          return;
+        }
+      } catch (e) {}
+      triggerFileDownload();
+    }
+
+    /* ZIP STUDIO FUNCTIONS */
+    function handleFolderUpload(e) {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        const rel = sanitizeExactPath(file.webkitRelativePath || file.name);
+        const reader = new FileReader();
+        reader.onload = () => {
+          upsertZipEntry(rel, new Uint8Array(reader.result), false);
+          renderZipViews();
+        };
+        reader.readAsArrayBuffer(file);
+      });
+      e.target.value = "";
+    }
+
+    function handleFilesUpload(e) {
+      const prefixRaw = sanitizeExactPath(document.getElementById("zipPrefix").value);
+      const prefix = prefixRaw ? prefixRaw.replace(/\/+$/, "") + "/" : "";
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        const rel = sanitizeExactPath(prefix + file.name);
+        const reader = new FileReader();
+        reader.onload = () => {
+          upsertZipEntry(rel, new Uint8Array(reader.result), false);
+          renderZipViews();
+        };
+        reader.readAsArrayBuffer(file);
+      });
+      e.target.value = "";
+    }
+
+    function addCustomEntry() {
+      const pathInput = prompt("Enter folder path (end with /) or file path (e.g. config/.env):");
+      const clean = sanitizeExactPath(pathInput);
+      if (!clean) return;
+      if (clean.endsWith("/")) {
+        upsertZipEntry(clean, new Uint8Array(0), true);
+      } else {
+        const text = prompt("Enter file content (optional):") || "";
+        upsertZipEntry(clean, new TextEncoder().encode(text), false);
+      }
+      renderZipViews();
+    }
+
+    function upsertZipEntry(path, bytes, isDir) {
+      const idx = zipEntries.findIndex(item => item.path === path);
+      const entry = { path, bytes, isDir };
+      if (idx >= 0) zipEntries[idx] = entry;
+      else zipEntries.push(entry);
+    }
+
+    function sendHistoryToZip(index) {
+      const file = sessionFiles[index];
+      if (!file) return;
+      upsertZipEntry(file.path, file.bytes, false);
+      renderZipViews();
+      if (settings.autoJumpZip) {
+        switchView("zip", "ZIP Studio");
+      }
+    }
+
+    function importAllHistoryToZip() {
+      sessionFiles.forEach(f => upsertZipEntry(f.path, f.bytes, false));
+      renderZipViews();
+    }
+
+    function clearZipEntries() {
+      zipEntries = [];
+      renderZipViews();
+    }
+
+    function removeZipEntry(index) {
+      zipEntries.splice(index, 1);
+      renderZipViews();
+    }
+
+    function renderZipViews() {
+      document.getElementById("zipHistCount").textContent = sessionFiles.length;
+      const histContainer = document.getElementById("zipHistoryList");
+      if (sessionFiles.length === 0) {
+        histContainer.innerHTML = "No files created yet.";
+      } else {
+        histContainer.innerHTML = sessionFiles.map((f, i) => `
+          <div class="tree-item">
+            <span class="tree-item-label">${SVG_FILE}<span>${f.path}</span></span>
+            <button class="chip" onclick="sendHistoryToZip(${i})">+ Add</button>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("zipEntryCount").textContent = zipEntries.length;
+      const treeContainer = document.getElementById("zipTreeList");
+      if (zipEntries.length === 0) {
+        treeContainer.innerHTML = "Archive is empty.";
+      } else {
+        treeContainer.innerHTML = zipEntries.map((item, idx) => `
+          <div class="tree-item">
+            <span class="tree-item-label">${item.isDir ? SVG_FOLDER : SVG_FILE}<span>${item.path}</span></span>
+            <button class="chip" style="color:var(--danger);" onclick="removeZipEntry(${idx})">Remove</button>
+          </div>
+        `).join("");
+      }
+    }
+
+    function buildAndDownloadZip() {
+      if (zipEntries.length === 0) {
+        alert("Add at least one folder or file first.");
+        return;
+      }
+      let zipName = sanitizeExactPath(document.getElementById("zipArchiveName").value) || "project-bundle.zip";
+      if (!zipName.endsWith(".zip")) zipName += ".zip";
+
+      const loader = document.getElementById("zipLoader");
+      const resultBox = document.getElementById("zipResult");
+      resultBox.classList.remove("show");
+      loader.classList.add("show");
+
+      setTimeout(() => {
+        loader.classList.remove("show");
+        const zipBytes = createPureZip(zipEntries);
+        const blob = new Blob([zipBytes], { type: "application/zip" });
+        const blobUrl = URL.createObjectURL(blob);
+        const dataUri = "data:application/zip;base64," + uint8ToBase64(zipBytes);
+
+        lastGeneratedZip = { name: zipName, bytes: zipBytes, blobUrl, dataUri };
+        document.getElementById("readyZipTitle").textContent = "Created: " + zipName + " (" + zipBytes.length + " B)";
+
+        const directZip = document.getElementById("directZipLink");
+        directZip.href = getDownloadHref(dataUri, blobUrl, zipBytes.length);
+        directZip.setAttribute("download", zipName);
+
+        resultBox.classList.add("show");
+        downloadZipAgain();
+      }, 650);
+    }
+
+    function downloadZipAgain() {
+      if (!lastGeneratedZip) return;
+      const href = getDownloadHref(lastGeneratedZip.dataUri, lastGeneratedZip.blobUrl, lastGeneratedZip.bytes.length);
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = lastGeneratedZip.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function renderFullHistory() {
+      const container = document.getElementById("historyFullList");
+      if (sessionFiles.length === 0) {
+        container.innerHTML = `<div class="block" style="color:var(--muted);">No files created in this session yet.</div>`;
+        return;
+      }
+      container.innerHTML = sessionFiles.map((f, idx) => `
+        <div class="block" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="min-width:0;">
+            <strong style="font-family:var(--mono);font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;">${f.path}</strong>
+            <div style="font-size:12px;color:var(--muted);">${f.bytes.length} bytes</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button class="chip" onclick="lastGeneratedFile=sessionFiles[${idx}]; triggerFileDownload();">Download</button>
+            <button class="chip" onclick="sendHistoryToZip(${idx})">+ ZIP</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /* Helpers: Base64 & Offline PKZip Builder */
+    function uint8ToBase64(bytes) {
+      let binary = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+
+    function crc32(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        crc ^= bytes[i];
+        for (let j = 0; j < 8; j++) {
+          crc = (crc >>> 1) ^ (crc & 1 ? 0xEDB88320 : 0);
+        }
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function createPureZip(entries) {
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      entries.forEach(entry => {
+        const nameBytes = encoder.encode(entry.path);
+        const data = entry.bytes || new Uint8Array(0);
+        const crc = crc32(data);
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, data.length, true);
+        lv.setUint32(22, data.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        localHeader.set(nameBytes, 30);
+
+        localParts.push(localHeader, data);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, data.length, true);
+        cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+
+        centralParts.push(centralHeader);
+        offset += localHeader.length + data.length;
+      });
+
+      const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+
+      const totalLength = offset + centralSize + eocd.length;
+      const out = new Uint8Array(totalLength);
+      let pos = 0;
+      localParts.forEach(p => { out.set(p, pos); pos += p.length; });
+      centralParts.forEach(p => { out.set(p, pos); pos += p.length; });
+      out.set(eocd, pos);
+      return out;
+    }
+  </script>
+</body>
+</html>

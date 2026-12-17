@@ -1,0 +1,369 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdminUser() {
+      return isSignedIn() && request.auth.token.email == 'shadowskill755@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidKeyHash(hash) {
+      return hash is string && hash.size() == 64 && hash.matches('^[a-f0-9]{64}$');
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'authMethod',
+          'username',
+          'email',
+          'tierId',
+          'tierLabel',
+          'tierDuration',
+          'lastKeyHash',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'authMethod',
+          'username',
+          'email',
+          'tierId',
+          'tierLabel',
+          'tierDuration',
+          'lastKeyHash',
+          'tierActivatedAt',
+          'tierExpiresAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.authMethod in ['google', 'account', 'guest']
+        && data.username is string
+        && data.username.size() >= 1
+        && data.username.size() <= 80
+        && data.email is string
+        && data.email.size() <= 160
+        && data.tierId in ['free', 'pro', 'pro-plus', 'pro-max']
+        && data.tierLabel in ['Free User', 'Pro', 'Pro Plus', 'Pro Max']
+        && data.tierDuration is string
+        && data.tierDuration.size() <= 32
+        && data.lastKeyHash is string
+        && data.lastKeyHash.size() <= 64
+        && (!('tierActivatedAt' in data) || (data.tierActivatedAt is number && data.tierActivatedAt >= 0))
+        && (!('tierExpiresAt' in data) || (data.tierExpiresAt is number && data.tierExpiresAt >= 0))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRedeemedKey(data, keyHash) {
+      return data.keys().hasAll([
+          'keyHash',
+          'redeemedByUid',
+          'tierId',
+          'redeemedAt'
+        ])
+        && data.keys().hasOnly([
+          'keyHash',
+          'redeemedByUid',
+          'tierId',
+          'redeemedAt'
+        ])
+        && data.keyHash is string
+        && data.keyHash == keyHash
+        && isValidKeyHash(data.keyHash)
+        && data.redeemedByUid is string
+        && data.redeemedByUid == request.auth.uid
+        && data.tierId in ['pro', 'pro-plus', 'pro-max']
+        && data.redeemedAt == request.time;
+    }
+
+    function isValidPushToken(data) {
+      return data.keys().hasAll(['token', 'platform', 'updatedAt'])
+        && data.keys().hasOnly(['token', 'platform', 'updatedAt'])
+        && data.token is string
+        && data.token.size() > 20
+        && data.token.size() < 400
+        && data.platform == 'web'
+        && data.updatedAt == request.time;
+    }
+
+    function isValidBotStats(data) {
+      return data.keys().hasAll([
+          'pairedCount',
+          'activeUsers',
+          'commandsRun',
+          'ratingSum',
+          'ratingCount',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'pairedCount',
+          'activeUsers',
+          'commandsRun',
+          'ratingSum',
+          'ratingCount',
+          'updatedAt'
+        ])
+        && data.pairedCount is int
+        && data.pairedCount >= 0
+        && data.pairedCount <= 10000000
+        && data.activeUsers is int
+        && data.activeUsers >= 0
+        && data.activeUsers <= 10000000
+        && data.commandsRun is int
+        && data.commandsRun >= 0
+        && data.commandsRun <= 100000000
+        && data.ratingSum is int
+        && data.ratingSum >= 0
+        && data.ratingSum <= 50000000
+        && data.ratingCount is int
+        && data.ratingCount >= 0
+        && data.ratingCount <= 10000000
+        && data.updatedAt == request.time;
+    }
+
+    function isValidBotReview(data) {
+      return data.keys().hasAll([
+          'authorName',
+          'tierLabel',
+          'rating',
+          'comment',
+          'visibility',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'authorName',
+          'tierLabel',
+          'rating',
+          'comment',
+          'visibility',
+          'createdAt'
+        ])
+        && data.authorName is string
+        && data.authorName.size() >= 1
+        && data.authorName.size() <= 60
+        && data.tierLabel is string
+        && data.tierLabel.size() >= 1
+        && data.tierLabel.size() <= 32
+        && data.rating is int
+        && data.rating >= 1
+        && data.rating <= 5
+        && data.comment is string
+        && data.comment.size() >= 2
+        && data.comment.size() <= 280
+        && data.visibility == 'public'
+        && data.createdAt == request.time;
+    }
+
+    function isValidBotPairing(data, pairHash) {
+      return data.keys().hasAll(['pairHash', 'maskedPhone', 'pairCode', 'createdAt'])
+        && data.keys().hasOnly(['pairHash', 'maskedPhone', 'pairCode', 'createdAt'])
+        && data.pairHash is string
+        && data.pairHash == pairHash
+        && isValidKeyHash(data.pairHash)
+        && data.maskedPhone is string
+        && data.maskedPhone.size() >= 4
+        && data.maskedPhone.size() <= 24
+        && data.pairCode is string
+        && data.pairCode.size() == 9
+        && data.pairCode.matches('^[2-9A-Z]{4}-[2-9A-Z]{4}$')
+        && data.createdAt == request.time;
+    }
+
+    function isValidBotFeedback(data) {
+      return data.keys().hasAll(['kind', 'authorName', 'subject', 'message', 'contactEmail', 'visibility', 'createdAt'])
+        && data.keys().hasOnly(['kind', 'authorName', 'subject', 'message', 'contactEmail', 'visibility', 'createdAt'])
+        && data.kind in ['feedback', 'bug']
+        && data.authorName is string
+        && data.authorName.size() >= 1
+        && data.authorName.size() <= 60
+        && data.subject is string
+        && data.subject.size() >= 2
+        && data.subject.size() <= 80
+        && data.message is string
+        && data.message.size() >= 4
+        && data.message.size() <= 500
+        && data.contactEmail is string
+        && data.contactEmail.size() <= 120
+        && data.visibility == 'private'
+        && data.createdAt == request.time;
+    }
+
+    function isValidBotAnnouncement(data) {
+      return data.keys().hasAll(['title', 'tag', 'body', 'visibility', 'createdAt'])
+        && data.keys().hasOnly(['title', 'tag', 'body', 'visibility', 'createdAt'])
+        && data.title is string
+        && data.title.size() >= 2
+        && data.title.size() <= 90
+        && data.tag is string
+        && data.tag.size() >= 2
+        && data.tag.size() <= 24
+        && data.body is string
+        && data.body.size() >= 4
+        && data.body.size() <= 500
+        && data.visibility == 'public'
+        && data.createdAt == request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().tierId == 'free'
+        && incoming().tierLabel == 'Free User'
+        && incoming().lastKeyHash == ''
+        && (!('tierActivatedAt' in incoming()) || incoming().tierActivatedAt == 0)
+        && (!('tierExpiresAt' in incoming()) || incoming().tierExpiresAt == 0)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Update non-tier profile fields only
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['username', 'email', 'authMethod', 'updatedAt'])
+            && incoming().tierId == existing().tierId
+            && incoming().tierLabel == existing().tierLabel
+            && incoming().tierDuration == existing().tierDuration
+            && incoming().lastKeyHash == existing().lastKeyHash
+          )
+          ||
+          // Action 2: Activate tier atomically with an unused redeemedKeys/{hash} write
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['tierId', 'tierLabel', 'tierDuration', 'lastKeyHash', 'tierActivatedAt', 'tierExpiresAt', 'updatedAt'])
+            && incoming().tierId in ['pro', 'pro-plus', 'pro-max']
+            && isValidKeyHash(incoming().lastKeyHash)
+            && existsAfter(/databases/$(database)/documents/redeemedKeys/$(incoming().lastKeyHash))
+            && getAfter(/databases/$(database)/documents/redeemedKeys/$(incoming().lastKeyHash)).data.redeemedByUid == request.auth.uid
+            && getAfter(/databases/$(database)/documents/redeemedKeys/$(incoming().lastKeyHash)).data.tierId == incoming().tierId
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    match /redeemedKeys/{keyHash} {
+      // Allow checking existence of a specific hash only; never list all hashes
+      allow get: if isSignedIn() && isValidKeyHash(keyHash);
+      allow list: if false;
+
+      // Single-use for life: create only if it does not already exist; immutable forever
+      allow create: if isSignedIn()
+        && isValidKeyHash(keyHash)
+        && !exists(/databases/$(database)/documents/redeemedKeys/$(keyHash))
+        && isValidRedeemedKey(incoming(), keyHash);
+
+      allow update, delete: if false;
+    }
+
+    // Push notification tokens: devices register/refresh their own token; nobody can read/list/delete from client.
+    match /pushTokens/{tokenHash} {
+      allow get, list: if false;
+      allow create: if isValidKeyHash(tokenHash)
+        && isValidPushToken(incoming());
+      allow update: if isValidKeyHash(tokenHash)
+        && isValidPushToken(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['token', 'platform', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Aggregate bot counters: single global doc with bounded non-negative step increments.
+    match /botStats/{docId} {
+      allow get: if docId == 'global';
+      allow list: if false;
+      allow create: if docId == 'global'
+        && isValidBotStats(incoming())
+        && incoming().pairedCount <= 10
+        && incoming().activeUsers <= 10
+        && incoming().commandsRun <= 10
+        && incoming().ratingCount <= 5
+        && incoming().ratingSum <= 25;
+      allow update: if docId == 'global'
+        && isValidBotStats(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['pairedCount', 'activeUsers', 'commandsRun', 'ratingSum', 'ratingCount', 'updatedAt'])
+        && incoming().pairedCount >= existing().pairedCount
+        && incoming().pairedCount <= existing().pairedCount + 1
+        && incoming().activeUsers >= existing().activeUsers
+        && incoming().activeUsers <= existing().activeUsers + 1
+        && incoming().commandsRun >= existing().commandsRun
+        && incoming().commandsRun <= existing().commandsRun + 5
+        && incoming().ratingCount >= existing().ratingCount
+        && incoming().ratingCount <= existing().ratingCount + 1
+        && incoming().ratingSum >= existing().ratingSum
+        && incoming().ratingSum <= existing().ratingSum + 5;
+      allow delete: if false;
+    }
+
+    // Public community testimonials & star ratings for Sunlit-Bot.
+    match /botReviews/{reviewId} {
+      allow get: if isValidId(reviewId)
+        && existing().visibility == 'public';
+      allow list: if existing().visibility == 'public';
+      allow create: if isValidId(reviewId)
+        && isValidBotReview(incoming());
+      allow update, delete: if false;
+    }
+
+    // Write-only masked pairing log keyed by SHA-256 digest.
+    match /botPairings/{pairHash} {
+      allow get, list: if false;
+      allow create: if isValidKeyHash(pairHash)
+        && !exists(/databases/$(database)/documents/botPairings/$(pairHash))
+        && isValidBotPairing(incoming(), pairHash);
+      allow update, delete: if false;
+    }
+
+    // Pizza Menu feedback & bug reports (write-only for community; readable by verified admin only).
+    match /botFeedback/{feedbackId} {
+      allow get, list: if isValidId(feedbackId) && isAdminUser();
+      allow create: if isValidId(feedbackId)
+        && isValidBotFeedback(incoming());
+      allow update, delete: if false;
+    }
+
+    // Pizza Menu public announcements (admin-published).
+    match /botAnnouncements/{announcementId} {
+      allow get: if isValidId(announcementId) && existing().visibility == 'public';
+      allow list: if existing().visibility == 'public';
+      allow create: if isValidId(announcementId) && isAdminUser() && isValidBotAnnouncement(incoming());
+      allow update: if isValidId(announcementId) && isAdminUser() && isValidBotAnnouncement(incoming());
+      allow delete: if isValidId(announcementId) && isAdminUser();
+    }
+  }
+}
