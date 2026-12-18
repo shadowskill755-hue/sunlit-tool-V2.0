@@ -8,7 +8,7 @@
  * - Stateful Group Control simulation
  */
 
-export const BOT_WATERMARK = '> Sunlit-bot(pair)\nsunlit-tool.shadowskill755.workers.dev';
+export const BOT_WATERMARK = '> 𝑺𝒖𝒏𝒍𝒊𝒕-𝒃𝒐𝒕(𝒑𝒂𝒊𝒓)\nhttps://sunlit-tool.shadowskill755.workers.dev';
 
 export const HOME_DYNAMIC_PROMPTS: string[] = [
   'What are we building today?',
@@ -679,10 +679,10 @@ export function buildBotMenuText(pushname: string, customBotTitle?: string, wate
 ┃  ✧ .create
 ┃  ✧ .customize
 ┃  ✦ CREATE YOUR OWN BOT!
-┃  🌐 sunlit-tool.shadowskill755.workers.dev
+┃  🌐 https://sunlit-tool.shadowskill755.workers.dev
 ┃
 ╰━━━━━━━━━━━━━━━━━━╯
-> Hex tech`;
+> 𝑯𝒆𝒙 𝒕𝒆𝒄𝒉`;
   return tailWatermark ? `${menuBody}\n\n${tailWatermark}` : menuBody;
 }
 
@@ -849,7 +849,7 @@ export async function executeBotCommand(rawInput: string, ctx: BotCommandContext
     case '.owner':
       return {
         commandUsed: '.owner',
-        reply: replyFmt(`Sunlit-Bot Owner: ${ctx.demoProActive && ctx.customBotTitle ? `${ctx.customBotTitle} (via Hex tech)` : 'Hex tech / ShadowSkill'}. Support line: +234 901 884 1424. Official app hub: sunlit-tool.shadowskill755.workers.dev`)
+        reply: replyFmt(`Sunlit-Bot Owner: ${ctx.demoProActive && ctx.customBotTitle ? `${ctx.customBotTitle} (via Hex tech)` : 'Hex tech / ShadowSkill'}. Support line: +234 901 884 1424. Official app hub: https://sunlit-tool.shadowskill755.workers.dev`)
       };
 
     case '.runtime':
@@ -1256,7 +1256,7 @@ export async function executeBotCommand(rawInput: string, ctx: BotCommandContext
     case '.create':
       return {
         commandUsed: '.create',
-        reply: replyFmt(`Ready to launch your own Sunlit-Bot! Enter your WhatsApp phone number in the Pair Bot panel above to generate your 8-character pair code, or visit sunlit-tool.shadowskill755.workers.dev.`),
+        reply: replyFmt(`Ready to launch your own Sunlit-Bot! Enter your WhatsApp phone number in the Pair Bot panel above to generate your 8-character pair code, or visit https://sunlit-tool.shadowskill755.workers.dev.`),
         artifact: { kind: 'create_action' }
       };
 

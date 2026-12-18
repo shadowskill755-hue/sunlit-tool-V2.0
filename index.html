@@ -4357,6 +4357,18 @@
             </button>
           </div>
 
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <span id="botBridgeActiveLabel" style="font-size:11.5px;color:rgba(241,245,249,0.78);">Bot Server: Same host</span>
+            <button type="button" onclick="window.toggleBotBridgeEditor()" style="background:none;border:none;color:#E2E8F0;font-size:11.5px;font-weight:700;cursor:pointer;text-decoration:underline;padding:2px 0;">Connect External Bot URL</button>
+          </div>
+
+          <div id="botServerBridgeRow" style="display:none;margin-top:8px;">
+            <div class="bot-input-row">
+              <input type="url" id="botServerBridgeInput" placeholder="https://xxxx.trycloudflare.com (leave blank for default)" style="flex:1;min-width:200px;" />
+              <button type="button" class="bot-secondary-cta-btn" style="padding:9px 14px;font-size:12px;" onclick="window.saveBotBridgeUrl()">Save URL</button>
+            </div>
+          </div>
+
           <div id="botPairingResultBox" class="bot-pair-code-box" style="display:none;">
             <div style="font-size:11.5px;font-weight:700;color:#F8FAFC;text-transform:uppercase;letter-spacing:0.06em;" id="botSessionStatusBadge">Connecting...</div>
             <div class="bot-pair-code-digits" id="botLivePairCode" style="display:none;"></div>
@@ -5240,11 +5252,45 @@
 
   <script>
     /* ===== BOT SERVER ADDRESS =====
-       Put your bot host's public HTTPS address here (no trailing slash), e.g. "https://mybot.example.com".
-       Leave "" only if the bot runs on the same address as this site. */
-    var BOT_API_BASE = "https://45.151.122.219:3037/api";
-  </script>
-  <script>
+       Leave "" when website & bot run on the same server.
+       If hosted separately, paste your bot's root HTTPS URL (no trailing slash, no /api),
+       or open the site with ?bot=https://your-tunnel.trycloudflare.com */
+    var BOT_API_BASE = "";
+    function normalizeBotBaseUrl(raw) {
+      var str = String(raw || "").trim();
+      if (!str) return "";
+      return str.replace(/\/+$/, "").replace(/\/api$/i, "");
+    }
+    var __botOpenOnLoad = false;
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var qBot = params.get("bot");
+        if (qBot !== null) {
+          var cleanQ = normalizeBotBaseUrl(qBot);
+          if (cleanQ) {
+            localStorage.setItem("sunlitBotApiBase", cleanQ);
+            __botOpenOnLoad = true;
+          } else {
+            localStorage.removeItem("sunlitBotApiBase");
+          }
+          params.delete("bot");
+          var nextQuery = params.toString();
+          var nextUrl = window.location.pathname + (nextQuery ? "?" + nextQuery : "") + window.location.hash;
+          window.history.replaceState({}, "", nextUrl);
+        }
+      } catch {}
+    })();
+    function getEffectiveBotApiBase() {
+      var saved = "";
+      try { saved = normalizeBotBaseUrl(localStorage.getItem("sunlitBotApiBase") || ""); } catch {}
+      if (saved) return saved;
+      return normalizeBotBaseUrl(typeof BOT_API_BASE === "string" ? BOT_API_BASE : "");
+    }
+    function botApiUrl(path) {
+      var base = getEffectiveBotApiBase();
+      return base ? base + path : path;
+    }
     const EXTENSIONS = [
       "env", "env.local", "env.production", "js", "jsx", "ts", "tsx", "json", "html", "css", "scss",
       "py", "java", "kt", "swift", "dart", "go", "rs", "c", "cpp", "h", "cs", "php", "rb", "lua",
@@ -8048,7 +8094,7 @@
       }
 
       if (activeBotSessionId) {
-        fetch(BOT_API_BASE + "/api/session/" + encodeURIComponent(activeBotSessionId) + "/config", {
+        fetch(botApiUrl("/api/session/" + encodeURIComponent(activeBotSessionId) + "/config"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -8134,7 +8180,7 @@
 
     async function refreshServerBotStats() {
       try {
-        const res = await fetch(BOT_API_BASE + "/api/bot/stats");
+        const res = await fetch(botApiUrl("/api/bot/stats"));
         if (res.ok) {
           const data = await res.json();
           serverLiveStats = {
@@ -8367,7 +8413,7 @@
     async function pollLiveSessionStatus() {
       if (!activeBotSessionId) return;
       try {
-        const res = await fetch(BOT_API_BASE + "/api/session/" + encodeURIComponent(activeBotSessionId));
+        const res = await fetch(botApiUrl("/api/session/" + encodeURIComponent(activeBotSessionId)));
         if (!res.ok) {
           if (res.status === 404) {
             activeBotSessionId = "";
@@ -8416,7 +8462,7 @@
       if (instr) instr.textContent = "Connecting to WhatsApp servers for an authentic session...";
 
       try {
-        const endpoint = BOT_API_BASE + (mode === "qr" ? "/api/qr" : "/api/pair");
+        const endpoint = botApiUrl(mode === "qr" ? "/api/qr" : "/api/pair");
         const res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -8471,7 +8517,7 @@
     window.disconnectLiveSession = async function() {
       if (!activeBotSessionId) return;
       try {
-        await fetch(BOT_API_BASE + "/api/session/" + encodeURIComponent(activeBotSessionId) + "/disconnect", { method: "POST" });
+        await fetch(botApiUrl("/api/session/" + encodeURIComponent(activeBotSessionId) + "/disconnect"), { method: "POST" });
       } catch {}
       activeBotSessionId = "";
       localStorage.removeItem("sunlitBotSessionId");
@@ -8492,7 +8538,7 @@
       }
       if (activeBotSessionId) {
         try {
-          await fetch(BOT_API_BASE + "/api/session/" + encodeURIComponent(activeBotSessionId) + "/config", {
+          await fetch(botApiUrl("/api/session/" + encodeURIComponent(activeBotSessionId) + "/config"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ anti: { [shield]: on } })
@@ -8518,7 +8564,7 @@
       try {
         const senderName = (typeof userProfile !== "undefined" && userProfile.username) || "ShadowSkill";
         const tierId = getActiveUserTierId();
-        const res = await fetch(BOT_API_BASE + "/api/bot/ai", {
+        const res = await fetch(botApiUrl("/api/bot/ai"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -8795,6 +8841,41 @@
       redeemKeyLifetime,
       getGoogleProviderParams: () => ({ prompt: "select_account" })
     };
+
+    function syncBotBridgeLabel() {
+      const lbl = document.getElementById("botBridgeActiveLabel");
+      const inp = document.getElementById("botServerBridgeInput");
+      const eff = typeof getEffectiveBotApiBase === "function" ? getEffectiveBotApiBase() : "";
+      if (lbl) lbl.textContent = eff ? ("Bot Server: " + eff) : "Bot Server: Same host";
+      if (inp && !inp.value && eff) inp.value = eff;
+    }
+
+    window.toggleBotBridgeEditor = function() {
+      const row = document.getElementById("botServerBridgeRow");
+      if (!row) return;
+      row.style.display = row.style.display === "none" ? "block" : "none";
+      syncBotBridgeLabel();
+    };
+
+    window.saveBotBridgeUrl = function() {
+      const inp = document.getElementById("botServerBridgeInput");
+      const clean = typeof normalizeBotBaseUrl === "function" ? normalizeBotBaseUrl(inp?.value || "") : "";
+      if (clean) {
+        localStorage.setItem("sunlitBotApiBase", clean);
+      } else {
+        localStorage.removeItem("sunlitBotApiBase");
+      }
+      if (inp) inp.value = clean;
+      syncBotBridgeLabel();
+      refreshServerBotStats();
+      const row = document.getElementById("botServerBridgeRow");
+      if (row) row.style.display = "none";
+    };
+
+    syncBotBridgeLabel();
+    if (typeof __botOpenOnLoad !== "undefined" && __botOpenOnLoad && typeof switchView === "function") {
+      switchView("bot", "Sunlit Bot");
+    }
 
     initFirebaseSdk();
   </script>

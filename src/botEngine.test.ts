@@ -80,7 +80,8 @@ test('buildBotMenuText contains requested menu framing, pushname, and watermark'
   const menu = buildBotMenuText('ShadowSkill');
   assert.ok(menu.includes('╭━━〔 𝑺𝑼𝑵𝑳𝑰𝑻 𝑻𝑶𝑶𝑳 〕━━╮'));
   assert.ok(menu.includes('Welcome, ShadowSkill'));
-  assert.ok(menu.includes('> Hex tech'));
+  assert.ok(menu.includes('> 𝑯𝒆𝒙 𝒕𝒆𝒄𝒉'));
+  assert.ok(menu.includes('https://sunlit-tool.shadowskill755.workers.dev'));
   assert.ok(menu.endsWith(BOT_WATERMARK));
 });
 

@@ -1,0 +1,21 @@
+{
+  "name": "sunlit-bot-host",
+  "version": "2.0.0",
+  "description": "Standalone Sunlit WhatsApp AI Group Control & Baileys Pairing Server (Pterodactyl / Node.js ready)",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@google/genai": "^2.4.0",
+    "@whiskeysockets/baileys": "^7.2.2",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4"
+  }
+}

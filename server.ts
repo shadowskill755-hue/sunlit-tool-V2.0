@@ -15,6 +15,7 @@ import makeWASocket, {
 import {
   createInitialGroupState,
   executeBotCommand,
+  formatBotResponse,
   normalizePhoneNumber
 } from './src/botEngine.ts';
 import type { BotGroupState } from './src/botEngine.ts';
@@ -459,7 +460,8 @@ async function startBaileysSession(record: BotSessionRecord, isReconnect = false
           const ownerJid = `${record.connectedPhone}@s.whatsapp.net`;
           const welcomeText = buildFirstPairWelcomeDm(
             record.ownerPushName,
-            record.config.customBotTitle || 'Sunlit Bot'
+            record.config.customBotTitle || 'Sunlit Bot',
+            Boolean(record.config.watermarkFree || getVoicePolicy(record.config.tierId).watermarkFree)
           );
           trackAndSend(sock, record, ownerJid, {
             text: welcomeText,
@@ -682,7 +684,11 @@ async function startBaileysSession(record: BotSessionRecord, isReconnect = false
               record,
               remoteJid,
               {
-                text: `Hey, what's up ${tag}! Sunlit Bot is online, though AI natural-language mode requires GEMINI_API_KEY on the server. Use .menu for instant commands.`,
+                text: formatBotResponse(
+                  `Hey, what's up ${tag}! Sunlit Bot is online, though AI natural-language mode requires GEMINI_API_KEY on the server. Use .menu for instant commands.`,
+                  false,
+                  { watermarkFree: isWatermarkFree }
+                ),
                 ...(senderJid ? { mentions: [senderJid] } : {})
               },
               { quoted: msg }

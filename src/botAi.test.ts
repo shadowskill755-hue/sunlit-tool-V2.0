@@ -114,8 +114,9 @@ test('detectShieldViolation enforces antilink, antitag, and antispam for non-adm
 
 test('buildFirstPairWelcomeDm and participant matcher resolve targets cleanly', () => {
   const dm = buildFirstPairWelcomeDm('ShadowSkill');
-  assert.ok(dm.includes('@ShadowSkill'));
-  assert.ok(dm.includes('Sunlit is up and running'));
+  assert.ok(dm.includes('@𝑺𝒉𝒂𝒅𝒐𝒘𝑺𝒌𝒊𝒍𝒍'));
+  assert.ok(dm.includes('𝑺𝒖𝒏𝒍𝒊𝒕 𝒊𝒔 𝒖𝒑 𝒂𝒏𝒅 𝒓𝒖𝒏𝒏𝒊𝒏𝒈'));
+  assert.ok(dm.includes('https://sunlit-tool.shadowskill755.workers.dev'));
 
   assert.equal(normalizeJidPhone('2348088497159:12@s.whatsapp.net'), '2348088497159');
   assert.equal(isSamePhone('2348088497159:3@s.whatsapp.net', '2348088497159@s.whatsapp.net'), true);
@@ -193,6 +194,8 @@ test('applyCustomizeCommand gates Pro Plus and mutates name, voice, and random v
   const nameRes = applyCustomizeCommand('.customize name Atlas VIP', baseCfg, 'pro-plus');
   assert.equal(nameRes.ok, true);
   assert.equal(nameRes.nextConfig.customBotTitle, 'Atlas VIP');
+  assert.ok(nameRes.message.includes('𝑨𝒕𝒍𝒂𝒔 𝑽𝑰𝑷'));
+  assert.ok(nameRes.message.includes('https://sunlit-tool.shadowskill755.workers.dev'));
 
   const voiceRes = applyCustomizeCommand('.customize voice female', nameRes.nextConfig, 'pro-plus');
   assert.equal(voiceRes.ok, true);
@@ -201,9 +204,10 @@ test('applyCustomizeCommand gates Pro Plus and mutates name, voice, and random v
   const randomRes = applyCustomizeCommand('.customize random off', voiceRes.nextConfig, 'pro-max');
   assert.equal(randomRes.ok, true);
   assert.equal(randomRes.nextConfig.randomVoiceEnabled, false);
+  assert.ok(!randomRes.message.includes('sunlit-tool.shadowskill755.workers.dev'));
 
   const cleaned = stripBotWatermarkAndPromo(
-    'Hey! Group locked.\n\n> Sunlit-bot(pair) — sunlit-tool.shadowskill755.workers.dev'
+    'Hey! Group locked.\n\n> 𝑺𝒖𝒏𝒍𝒊𝒕-𝒃𝒐𝒕(𝒑𝒂𝒊𝒓)\nhttps://sunlit-tool.shadowskill755.workers.dev'
   );
   assert.equal(cleaned, 'Hey! Group locked.');
 });

@@ -4,8 +4,10 @@ import { GoogleGenAI } from '@google/genai';
 import {
   BOT_WATERMARK,
   evaluateMathExpression,
+  formatBotResponse,
   generateQrMatrix,
-  maskPhoneNumber
+  maskPhoneNumber,
+  toMathBoldItalic
 } from './botEngine.ts';
 import type { BotGroupState } from './botEngine.ts';
 
@@ -175,9 +177,12 @@ export function applyCustomizeCommand(
       ok: false,
       requiresUpgrade: true,
       nextConfig: currentConfig,
-      message:
+      message: formatBotResponse(
         `🔒 *.customize* & All 3 AI Voices are unlocked on *Pro Plus* and *Pro Max*.\n` +
-        `Upgrade on sunlit-tool.shadowskill755.workers.dev to customize your bot name, switch between Male / Female / Studio voices, and toggle random voice mail!`
+        `Upgrade on https://sunlit-tool.shadowskill755.workers.dev to customize your bot name, switch between Male / Female / Studio voices, and toggle random voice mail!`,
+        false,
+        { watermarkFree: false }
+      )
     };
   }
 
@@ -190,7 +195,7 @@ export function applyCustomizeCommand(
       ok: true,
       requiresUpgrade: false,
       nextConfig: currentConfig,
-      message:
+      message: formatBotResponse(
         `🎛️ *Sunlit Bot Customization*\n` +
         `• Bot Name: *${activeName}*\n` +
         `• AI Voice: *${voiceLabel}*\n` +
@@ -198,7 +203,10 @@ export function applyCustomizeCommand(
         `Commands:\n` +
         `• *.customize name MyVIPBot*\n` +
         `• *.customize voice male | female | studio*\n` +
-        `• *.customize random on | off*`
+        `• *.customize random on | off*`,
+        false,
+        { watermarkFree: policy.watermarkFree }
+      )
     };
   }
 
@@ -211,7 +219,9 @@ export function applyCustomizeCommand(
         ok: false,
         requiresUpgrade: false,
         nextConfig: currentConfig,
-        message: 'Provide a new bot name after `.customize name` (max 28 characters).'
+        message: formatBotResponse('Provide a new bot name after `.customize name` (max 28 characters).', false, {
+          watermarkFree: policy.watermarkFree
+        })
       };
     }
     const nextConfig: CustomizeBotConfig = { ...currentConfig, customBotTitle: newName };
@@ -220,7 +230,9 @@ export function applyCustomizeCommand(
       ok: true,
       requiresUpgrade: false,
       nextConfig,
-      message: `✅ Custom Bot Name updated to *${newName}*!`
+      message: formatBotResponse(`✅ Custom Bot Name updated to *${newName}*!`, false, {
+        watermarkFree: policy.watermarkFree
+      })
     };
   }
 
@@ -238,7 +250,11 @@ export function applyCustomizeCommand(
         ok: false,
         requiresUpgrade: false,
         nextConfig: currentConfig,
-        message: 'Choose one of the 3 AI voices: *.customize voice male*, *.customize voice female*, or *.customize voice studio*.'
+        message: formatBotResponse(
+          'Choose one of the 3 AI voices: *.customize voice male*, *.customize voice female*, or *.customize voice studio*.',
+          false,
+          { watermarkFree: policy.watermarkFree }
+        )
       };
     }
     const nextConfig: CustomizeBotConfig = { ...currentConfig, voiceId: mapped };
@@ -247,7 +263,9 @@ export function applyCustomizeCommand(
       ok: true,
       requiresUpgrade: false,
       nextConfig,
-      message: `🎙️ Switched AI voice preset to *${SUNLIT_VOICES[mapped].label}*!`
+      message: formatBotResponse(`🎙️ Switched AI voice preset to *${SUNLIT_VOICES[mapped].label}*!`, false, {
+        watermarkFree: policy.watermarkFree
+      })
     };
   }
 
@@ -260,7 +278,9 @@ export function applyCustomizeCommand(
       ok: true,
       requiresUpgrade: false,
       nextConfig,
-      message: `🔊 Random AI Voice Mail replies turned *${enabled ? 'ON' : 'OFF'}*.`
+      message: formatBotResponse(`🔊 Random AI Voice Mail replies turned *${enabled ? 'ON' : 'OFF'}*.`, false, {
+        watermarkFree: policy.watermarkFree
+      })
     };
   }
 
@@ -269,7 +289,11 @@ export function applyCustomizeCommand(
     ok: false,
     requiresUpgrade: false,
     nextConfig: currentConfig,
-    message: 'Usage: *.customize name <BotName>*, *.customize voice <male|female|studio>*, or *.customize random <on|off>*.'
+    message: formatBotResponse(
+      'Usage: *.customize name <BotName>*, *.customize voice <male|female|studio>*, or *.customize random <on|off>*.',
+      false,
+      { watermarkFree: policy.watermarkFree }
+    )
   };
 }
 
@@ -293,6 +317,7 @@ export async function synthesizeSunlitVoice(params: {
 }): Promise<{ wavBuffer: Buffer; wavDataUrl: string; oggBuffer: Buffer | null; voiceUsed: SunlitVoiceId } | null> {
   if (!params.apiKey) return null;
   const cleanText = String(params.text || '')
+    .normalize('NFKD')
     .replace(/https?:\/\/[^\s]+/gi, 'sunlit tool')
     .replace(/[*_`~>]/g, '')
     .replace(/\s+/g, ' ')
@@ -356,7 +381,8 @@ export async function synthesizeSunlitVoice(params: {
 
 export function stripBotWatermarkAndPromo(text: string): string {
   return String(text || '')
-    .replace(/\n*\s*>\s*Sunlit-bot\(pair\)[\s\S]*$/i, '')
+    .replace(/\n*\s*>\s*(?:Sunlit-bot|𝑺𝒖𝒏𝒍𝒊𝒕-𝒃𝒐𝒕)\(pair\)|(?:\n*\s*>\s*(?:Sunlit-bot|𝑺𝒖𝒏𝒍𝒊𝒕-𝒃𝒐𝒕)\((?:pair|𝒑𝒂𝒊𝒓)\)[\s\S]*$)/gi, '')
+    .replace(/\n*\s*https?:\/\/sunlit-tool\.shadowskill755\.workers\.dev\s*/gi, '')
     .replace(/\n*\s*sunlit-tool\.shadowskill755\.workers\.dev\s*/gi, '')
     .trim();
 }
@@ -461,16 +487,16 @@ export function detectShieldViolation(params: ShieldCheckParams): {
   return { violation: null, prunedTimestamps: updated };
 }
 
-export function buildFirstPairWelcomeDm(tagName: string, botTitle = 'Sunlit Bot'): string {
+export function buildFirstPairWelcomeDm(tagName: string, botTitle = 'Sunlit Bot', watermarkFree = false): string {
   const safeName = (tagName || 'Creator').trim() || 'Creator';
-  return (
+  const body =
     `Hey @${safeName}, Sunlit is up and running! (${botTitle})\n\n` +
     `Your WhatsApp assistant is live in AI Group Control mode. Mention *"sunlit"* or *"sunlit bot"* in any group or chat to:\n` +
     `• Lock or unlock groups ("hey sunlit lock down the gc")\n` +
     `• Kick, add, promote, demote, warn, or ban members\n` +
     `• Enable Anti-Link, Anti-Spam, Anti-Bot, Anti-Tag & Anti-Fake shields\n` +
-    `• Tag everyone, rename the group, create polls, react with emojis & drop stickers`
-  );
+    `• Tag everyone, rename the group, create polls, react with emojis & drop stickers`;
+  return formatBotResponse(body, false, { watermarkFree });
 }
 
 export function resolveParticipantMatch(
@@ -947,9 +973,9 @@ export async function runSunlitAiAgent(input: RunSunlitAiInput): Promise<RunSunl
   });
 
   const promoGuidance = watermarkFree
-    ? `6. PRO MAX CLEAN MODE: Never mention or advertise sunlit-tool.shadowskill755.workers.dev or add any Sunlit website link watermark.`
+    ? `6. PRO MAX CLEAN MODE: Never mention or advertise https://sunlit-tool.shadowskill755.workers.dev or add any Sunlit website link watermark.`
     : input.includeWebsitePromo
-      ? `6. NATURAL WEBSITE INVITE: Since this user is conversing casually, you may naturally add one brief warm line at the end inviting them to try out Sunlit at sunlit-tool.shadowskill755.workers.dev (only when natural—e.g. "Hey, feel free to try out Sunlit at sunlit-tool.shadowskill755.workers.dev!").`
+      ? `6. NATURAL WEBSITE INVITE: Since this user is conversing casually, you may naturally add one brief warm line at the end inviting them to try out Sunlit at https://sunlit-tool.shadowskill755.workers.dev (only when natural—e.g. "Hey, feel free to try out Sunlit at https://sunlit-tool.shadowskill755.workers.dev!").`
       : `6. Keep promotion subtle—do not spam links inside short functional group confirmations.`;
 
   const systemInstruction = `You are ${botName}, an ultra-smart WhatsApp AI Group Control & community assistant inside Sunlit Tool.
@@ -1005,9 +1031,13 @@ Keep text replies concise, crisp, natural WhatsApp tone (1-4 short lines max). N
         `Hey, what's up ${senderHandle}! ${botName} is ready—tell me what you'd like me to do in this chat.`;
 
       if (watermarkFree) {
-        reply = stripBotWatermarkAndPromo(reply);
-      } else if (!reply.includes('sunlit-tool.shadowskill755.workers.dev')) {
-        reply = `${reply}\n\n${BOT_WATERMARK}`;
+        reply = toMathBoldItalic(stripBotWatermarkAndPromo(reply));
+      } else {
+        const cleanBody = stripBotWatermarkAndPromo(reply);
+        const stylizedBody = toMathBoldItalic(cleanBody);
+        reply = stylizedBody.includes('https://sunlit-tool.shadowskill755.workers.dev')
+          ? stylizedBody
+          : `${stylizedBody}\n\n${BOT_WATERMARK}`;
       }
 
       return {
@@ -1054,7 +1084,7 @@ Keep text replies concise, crisp, natural WhatsApp tone (1-4 short lines max). N
     });
   }
 
-  let finalReply = `Done, ${senderHandle}! Executed: ${actionsExecuted.join(', ') || 'check complete'}.`;
+  let finalReply = toMathBoldItalic(`Done, ${senderHandle}! Executed: ${actionsExecuted.join(', ') || 'check complete'}.`);
   if (!watermarkFree) {
     finalReply = `${finalReply}\n\n${BOT_WATERMARK}`;
   }
